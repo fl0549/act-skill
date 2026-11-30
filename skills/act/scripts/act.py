@@ -167,6 +167,10 @@ def open_act_today():
         root = dump()
         if root is None:
             continue
+        later = [n for n in root.iter() if n.get("content-desc") == L.LATER]
+        if later:  # ACT's "The swap has started" sheet covers the tabs: "Plus tard" only closes it
+            tap(*center(later[0]))
+            continue
         tests = [n for n in root.iter() if re.search(L.TAB_TESTS, n.get("content-desc") or "")]
         today = [n for n in root.iter() if (n.get("content-desc") or "").startswith(L.TAB_TODAY)]
         if not today and tests:
@@ -308,7 +312,7 @@ def all_row_names():
     return names
 
 
-def run_today():
+def run_today(first=()):
     open_act_today()
     root = pull_to_refresh()
     c = counters(root)
@@ -323,6 +327,23 @@ def run_today():
     while len(done) + len(failed) < LIMIT:
         root = open_act_today()
         todo = [(nm, b) for nm, b in rows(root) if nm not in skipped]
+        wanted = [nm for nm in first if nm not in skipped]
+        if wanted:  # priority apps first: look for one of them up then down the list
+            for down in (False, True):
+                for _ in range(8):
+                    hit = [(nm, b) for nm, b in rows(root) if nm in wanted]
+                    if hit:
+                        break
+                    scroll_list(down)
+                    root = dump()
+                if hit:
+                    break
+            if hit:
+                todo = hit
+            else:  # none of them left in the list
+                first = ()
+                root = open_act_today()
+                todo = [(nm, b) for nm, b in rows(root) if nm not in skipped]
         # ACT keeps its scroll position: the rows left may sit above the screen as well as below it
         for down in (False, True):
             scrolls = 0
@@ -384,7 +405,9 @@ def main():
         p.add_argument("--dry-run", dest="dry_run_cmd", action="store_true",
                        help="show what would be done, change nothing")
         return p
-    command("today", "open every app of the Today list (default)")
+    p = command("today", "open every app of the Today list (default)")
+    p.add_argument("--first", action="append",
+                   help="one of your apps as ACT shows it: its partners' apps are opened before the others; repeatable")
     p = command("accept", "accept the pending exchange requests aimed at your apps")
     p.add_argument("--for", dest="target", action="append",
                    help='one of your apps as ACT shows it; repeatable (default: config accept_for)')
@@ -433,7 +456,12 @@ def main():
             import remind
             failures = remind.remind(config.apps(args.target), args.yesterday)
         else:
-            failures = run_today()
+            first = []
+            if getattr(args, "first", None):
+                import remind
+                first = remind.partners(args.first)
+                log(f"first, the partners of {', '.join(args.first)}: {len(first)} app(s)")
+            failures = run_today(first)
     finally:
         if os.environ.get("ACT_KEEP_AWAKE") != "1":
             sh(f"settings put global stay_on_while_plugged_in {stay_on if stay_on.isdigit() else 0}")

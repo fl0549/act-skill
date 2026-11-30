@@ -103,6 +103,38 @@ def expand_collapsed(nodes, bottom, expanded):
     return False
 
 
+def partners(targets):
+    """The partner apps on the exchange cards under your apps `targets`, read from Tests > Personnel
+    (each card has a "Chat" button; its title is the partner's app)."""
+    W, H = a.screen()
+    x.open_personal()
+    x.personal_top()
+    section, found, expanded = None, [], set()
+    stale, last = 0, None
+    while stale < 3:
+        nodes = list(a.dump().iter("node"))
+        sig = tuple(n.get("content-desc") for n in nodes)
+        stale = stale + 1 if sig == last else 0
+        last = sig
+        fab = [a.bounds(n)[1] for n in nodes if L.ADD_APP in (n.get("content-desc") or "")]
+        bottom = min(fab + [int(H * 0.9)]) - 4
+        if expand_collapsed(nodes, bottom, expanded):
+            stale, last = 0, None
+            continue
+        for n in sorted(nodes, key=lambda n: a.bounds(n)[1]):
+            d = n.get("content-desc") or ""
+            if re.search(L.OWN_APPS_SECTION, d):
+                section = d.split("\n")[0]
+            elif d == L.CHAT and section and x.is_target(section, targets):
+                card = card_of(n, nodes)
+                name = card.get("content-desc").split("\n")[0] if card is not None else None
+                if name and name not in found:
+                    found.append(name)
+        a.sh(f"input swipe {W//2} {int(H*.75)} {W//2} {int(H*.37)} 1200")
+        time.sleep(1)
+    return found
+
+
 def remind(targets=None, yesterday=False):
     """targets: your apps to remind for (None: all of them). yesterday: remind only the partners who
     didn't open your app yesterday and haven't today yet. Returns the number of failed sends."""

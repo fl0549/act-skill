@@ -1,6 +1,6 @@
 ---
 name: act
-description: Run the ACT (Tester Party) closed-test exchange on a USB-connected Android phone over adb. `today` opens every app of ACT's "Aujourd'hui" list (~25 s each) and checks ACT counted it; `accept` accepts the pending exchange requests aimed at the user's own apps only; `install` joins each new app's Google Group, opts in and installs it from the Play Store (free apps under a size limit only); `remind` taps "Rappel" for the partners who haven't opened the user's app today. Every command has a `--dry-run`. Use only when the request names ACT or Tester Party, or is clearly about the Google Play closed-testing tester exchange (12 testers, 14 days): "do my ACT tests", "run ACT", "accept the ACT requests", "install the new ACT apps", "remind my ACT testers", "remind the ones who didn't play yesterday", "Tester Party", "fais mes tests ACT", "lance ACT", "accepte les demandes ACT", "installe les nouvelles apps ACT", "relance les testeurs ACT", "relance ceux qui n'ont pas joué hier". Not for generic "accept the requests" or "install the apps" without ACT in context. No emulator.
+description: Run the ACT (Tester Party) closed-test exchange on a USB-connected Android phone over adb. `today` opens every app of ACT's "Aujourd'hui" list (~25 s each) and checks ACT counted it; `accept` accepts the pending exchange requests aimed at the user's own apps only; `install` joins each new app's Google Group, opts in and installs it from the Play Store (free apps under a size limit only); `remind` taps "Rappel" for the partners who haven't opened the user's app today. Every command has a `--dry-run`. Use only when the request names ACT or Tester Party, or is clearly about the Google Play closed-testing tester exchange (12 testers, 14 days): "do my ACT tests", "run ACT", "accept the ACT requests", "install the new ACT apps", "remind my ACT testers", "remind the ones who didn't play yesterday", "Tester Party", "do Paddock's apps first", "fais mes tests ACT", "lance ACT", "accepte les demandes ACT", "installe les nouvelles apps ACT", "relance les testeurs ACT", "relance ceux qui n'ont pas joué hier", "fais en priorité les apps pour <app>". Not for generic "accept the requests" or "install the apps" without ACT in context. No emulator.
 ---
 
 # ACT
@@ -39,6 +39,7 @@ Google profile and turns every group email off.
 
 ```bash
 python3 scripts/act.py                         # = today: every app of the Today list
+python3 scripts/act.py today --first "<app>"   # the partners of one of your apps first, then the rest
 python3 scripts/act.py accept                  # requests for accept_for only (or --for "<app>", repeatable)
 python3 scripts/act.py accept --for "<app>" --best 3   # only the 3 requests with the highest score
 python3 scripts/act.py install                 # join group + opt in + install, every new card

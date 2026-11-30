@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.2 — 2026-11-30
+
+- **`today --first "<your app>"`:** the partners of that app (read from its section in Tests >
+  Personnel) are opened before the rest of the Today list; repeatable.
+- Fix: ACT's "The swap has started" sheet (shown when a partner accepts) covered the tabs and
+  stopped `today` at once; it is now closed with "Plus tard", which only dismisses it.
+
 ## 1.4.1 — 2026-11-28
 
 - **`remind --yesterday`:** reminds only the partners whose grid shows no opening yesterday and

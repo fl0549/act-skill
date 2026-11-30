@@ -26,6 +26,7 @@ REQUEST_SCORE = r"(\d+)(?:\n · fait (\d+))?"      # requester's score on a requ
 ACCEPTED = "Accepté"                          # a request card already accepted
 LATER = "Plus tard"                           # closes the "The swap has started" sheet
 OWN_APPS_SECTION = r"\n\d+ à ouvrir aujourd'hui"   # your own apps' section, after Installation
+CHAT = "Chat"                                 # exchange card button, on every card
 REMIND = "Rappel"                             # exchange card button: sends the partner a reminder
 REMIND_SENT = r"^Envoyé"                      # the snackbar after a reminder is sent
 REMIND_ALREADY = r"déjà envoyé aujourd"        # the snackbar when one was already sent today

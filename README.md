@@ -81,6 +81,8 @@ raise the ACT app size limit to 200 MB
 
 - **today**: opens every app of ACT's Today list through its "Ouvrir" button (that tap is what
   ACT counts), uses each one ~25 s, closes it, and checks ACT counted it.
+  `today --first "<your app>"` opens that app's partners first (read from Tests > Personnel), so
+  the exchanges that matter most are done even if the run is cut short.
 - **accept**: accepts the pending exchange requests aimed at **your** apps, the ones you name.
   Requests for your other apps stay pending and are listed.
 - **accept --best 3**: only the 3 requests whose developers have the best score on ACT (🔥, then
