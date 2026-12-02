@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.3 — 2026-12-02
+
+- Fix: ACT's announcement popups ("<app> is out on the Play Store", with Féliciter / Ignorer)
+  hid the tabs and stopped every command at once. They are now closed with "Fermer", never
+  acting on them; an unknown screen over the tabs gets one Back press.
+- A run stopped because the phone was unplugged now says so, instead of "ACT's interface
+  changed".
+- `today` ends by saying when the apps left are only ones not installed on the phone, and that
+  `install` handles them.
+- `accept` says plainly when "Vos applications actuelles" doesn't open the requests screen.
+
 ## 1.4.2 — 2026-11-30
 
 - **`today --first "<your app>"`:** the partners of that app (read from its section in Tests >

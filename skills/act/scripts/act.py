@@ -46,6 +46,9 @@ def sh(cmd):
 
 def fail(msg):
     """The run cannot start or go on: say why, exit 2."""
+    if subprocess.run([ADB, "get-state"], capture_output=True, text=True).stdout.strip() != "device":
+        msg = "The phone is no longer connected (adb doesn't see it): reconnect it and run again. " \
+              f"(Last step: {msg})"
     print(time.strftime("%H:%M:%S"), msg, file=sys.stderr, flush=True)
     sys.exit(2)
 
@@ -160,19 +163,47 @@ def unlock():
 
 # ---------- ACT ----------
 
+def dismiss_overlay(root, blind):
+    """ACT sometimes covers its tabs with a sheet or a popup. Close it without acting on it:
+    "Plus tard" (swap started sheet), "Fermer" (announcements: never "Féliciter", "Store"…).
+    `blind`: reads in a row with no tab and nothing known to close: press Back once.
+    True when something was done."""
+    nodes = list(root.iter("node"))
+    later = [n for n in nodes if n.get("content-desc") == L.LATER]
+    if later:  # the swap-started sheet: "Plus tard" only closes it
+        tap(*center(later[0]))
+        time.sleep(1)
+        return True
+    if any(re.search(L.TAB_TESTS, n.get("content-desc") or "") for n in nodes):
+        return False  # the bottom tabs are reachable: nothing else covers them
+    for lbl in (L.CLOSE,):
+        hit = [n for n in nodes if n.get("content-desc") == lbl and n.get("clickable") == "true"]
+        if hit:
+            log(f"closing an ACT popup ('{lbl}')")
+            tap(*center(hit[0]))
+            time.sleep(1)
+            return True
+    if blind >= 4 and focus_pkg() == ACT:
+        log("unknown screen over ACT's tabs: pressing Back")
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(1)
+        sh(f"am start -n {ACT}/.MainActivity")
+        return True
+    return False
+
+
 def open_act_today():
     sh(f"am start -n {ACT}/.MainActivity")
-    for _ in range(10):
+    blind = 0
+    for _ in range(12):
         time.sleep(1)
         root = dump()
-        if root is None:
-            continue
-        later = [n for n in root.iter() if n.get("content-desc") == L.LATER]
-        if later:  # ACT's "The swap has started" sheet covers the tabs: "Plus tard" only closes it
-            tap(*center(later[0]))
-            continue
         tests = [n for n in root.iter() if re.search(L.TAB_TESTS, n.get("content-desc") or "")]
         today = [n for n in root.iter() if (n.get("content-desc") or "").startswith(L.TAB_TODAY)]
+        blind = 0 if (tests or today) else blind + 1
+        if dismiss_overlay(root, blind):  # a sheet or popup over the tabs
+            blind = 0
+            continue
         if not today and tests:
             tap(*center(tests[0]))
             continue
@@ -389,9 +420,14 @@ def run_today(first=()):
         log(f"    validated ({after[1] if after else '?'} done)" if ok else f"    NOT validated (counter {before} -> {after})")
         (done if ok else failed).append(name)
         skipped.add(name)
-    open_act_today()
-    c = counters(pull_to_refresh())
-    log(f"Finished: {len(done)} validated, {len(failed)} failed {failed}. ACT: {c}")
+    root = open_act_today()
+    root = pull_to_refresh()
+    c = counters(root)
+    log(f"Finished: {len(done)} validated, {len(failed)} failed {failed}. "
+        + (f"ACT: {c[0]} remaining, {c[1]} done" if c else "ACT: no counter (all done)"))
+    if c and c[0] and not rows(root):
+        log(f"The {c[0]} left are not installed on this phone ('{L.NOT_INSTALLED}'): "
+            "`install` joins, opts in and installs them")
     return len(failed)
 
 

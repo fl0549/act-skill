@@ -50,9 +50,18 @@ def shot(tag):
 
 def open_personal():
     a.sh(f"am start -n {L.ACT_PACKAGE}/.MainActivity")
-    for _ in range(8):
+    blind = 0
+    for _ in range(10):
         time.sleep(1.2)
-        nodes = list(a.dump().iter("node"))
+        root = a.dump()
+        nodes = list(root.iter("node"))
+        if any(re.search(L.TAB_TESTS, desc(n)) or desc(n) == L.BACK for n in nodes):
+            blind = 0
+        else:
+            blind += 1
+        if a.dismiss_overlay(root, blind):
+            blind = 0
+            continue
         back = [n for n in nodes if desc(n) == L.BACK]
         if back:
             a.tap(*a.center(back[0]))
@@ -66,7 +75,7 @@ def open_personal():
             return
         if tests:
             a.tap(*a.center(tests[0]))
-    raise SystemExit("could not reach ACT > Tests > Personnel")
+    a.fail("could not reach ACT > Tests > Personnel")
 
 
 def to_top():
@@ -155,6 +164,9 @@ def accept(targets, best=None):
         raise SystemExit(f"'{L.MY_APPS_CARD}' card not found")
     a.tap(*a.center(card[0]))
     time.sleep(5)
+    if not any(desc(n) == L.REQUESTS_TITLE for n in a.dump().iter("node")):
+        raise SystemExit(f"'{L.MY_APPS_CARD}' did not open '{L.REQUESTS_TITLE}': no request pending, "
+                         "or ACT moved that screen")
     allowed = best_requests(targets, best) if best else None
     accepted, misses, passes, wanted = [], 0, 0, set()
     tries, unconfirmed = {}, []  # a tap that doesn't take is retried once, then reported

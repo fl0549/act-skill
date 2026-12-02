@@ -137,6 +137,9 @@ and the TWA wrapper.
   d'échange". Each request card's description is `Name\n → <your app>\ndemandé…` ("Accepté"
   once done) with Chat / Refuser / Accepter buttons; Accepter opens a "The swap has started"
   sheet, closed with "Plus tard".
+- ACT also shows announcement popups over the tabs ("<app> is out on the Play Store", buttons
+  Store / Féliciter / Ignorer; "Ignorer" is the full-screen barrier): every command closes them
+  with "Fermer" and never taps the others.
 - Installation section (Personnel): each card has three steps, "Rejoindre le groupe de testeurs",
   "Devenir testeur (s'inscrire)", "Installer depuis le Play Store"; ACT ticks them itself.
 - Google Groups and the Play opt-in page open in Chrome, whose web content is **not** in the
